@@ -1,4 +1,5 @@
-import {sortBy} from "sort-by";
+import sortBy from 'sort-by';
+
 
 let users = [{
     id: 7,
@@ -17,4 +18,4 @@ let users = [{
     email: { primary: 'bar@email.com' }
 }];
 
-users.sort(sortBy('name', 'age'));
+console.log(users.sort(sortBy('name', 'age')));
