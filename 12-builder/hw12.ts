@@ -1,4 +1,4 @@
-type REQUEST_TYPE = 'GET' | 'POST';
+type REQUEST_TYPE = 'GET' | 'POST' | 'PUT' | 'DELETE'| 'PATCH';
 
 class HttpRequestBuilder {
     reqType: REQUEST_TYPE;
