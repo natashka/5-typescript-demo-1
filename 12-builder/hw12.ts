@@ -39,7 +39,11 @@ class HttpRequestBuilder {
             {...request_tmp} :
             {...request_tmp, body: this.body ? JSON.stringify(this.body) : null,}
         const res = await fetch(this.url, req);
-        return await res.json();
+        if (res.status !== 200) {
+            throw new Error("Error: " + res.statusText);
+        } else {
+            return await res.json();
+        }
     }
 }
 
