@@ -1,4 +1,4 @@
-type REQUEST_TYPE = 'GET' | 'POST' | 'PUT' | 'DELETE'| 'PATCH';
+type REQUEST_TYPE = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 
 class HttpRequestBuilder {
     reqType: REQUEST_TYPE;
@@ -28,12 +28,17 @@ class HttpRequestBuilder {
     }
 
     async exec() {
-        let request = {
+        if (!this.url) {
+            throw new Error('URL is required');
+        }
+        let request_tmp = {
             method: this.reqType,
             headers: Object.fromEntries(this.headers),
-            body: this.body ? JSON.stringify(this.body) : null,
         };
-        const res = await fetch(this.url, request);
+        const req = this.reqType === 'GET' ?
+            {...request_tmp} :
+            {...request_tmp, body: this.body ? JSON.stringify(this.body) : null,}
+        const res = await fetch(this.url, req);
         return await res.json();
     }
 }
