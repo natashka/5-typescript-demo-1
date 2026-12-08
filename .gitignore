@@ -42,10 +42,11 @@ coverage/
 *.iml
 *.iws
 *.ipr
-out/
 
 # ---> Operating System Files
 .DS_Store
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+/.idea/
+/node_modules/
