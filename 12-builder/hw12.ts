@@ -1,6 +1,6 @@
 type REQUEST_TYPE = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 
-class HttpRequestBuilder {
+export class HttpRequestBuilder {
     reqType: REQUEST_TYPE;
     body = null;
     headers: Map<string, string> = new Map<string, string>();
@@ -47,11 +47,11 @@ class HttpRequestBuilder {
     }
 }
 
-let res = await new HttpRequestBuilder().setUrl("https://httpbin.org/post")
-    .setType("POST")
-    .setHeader("Accept", "application/json")
-    .setHeader("Content-Type", 'application/json')
-    .setBody('{"name": "Alice"}')
-    .exec();
-console.log(res);
+// let res = await new HttpRequestBuilder().setUrl("https://httpbin.org/post")
+//     .setType("POST")
+//     .setHeader("Accept", "application/json")
+//     .setHeader("Content-Type", 'application/json')
+//     .setBody('{"name": "Alice"}')
+//     .exec();
+// console.log(res);
 
