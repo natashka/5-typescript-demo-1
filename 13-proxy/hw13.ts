@@ -7,11 +7,11 @@ interface Product {
 }
 
 interface IProductInfo {
-  getInfo(url: string, id: number): void;
+  getInfo(url: string, id: number): Promise<Product>;
 }
 
 class ProductInfo implements IProductInfo {
-  async getInfo(url: string, id: number) {
+  async getInfo(url: string, id: number):Promise<Product> {
     let product: Product = await new HttpRequestBuilder()
       .setUrl(`${url}/${id}`)
       .setType("GET")
@@ -19,16 +19,17 @@ class ProductInfo implements IProductInfo {
       .setHeader("Content-Type", "application/json")
       .exec();
     console.log(`Product info: ${product.id} ${product.title} - ${product.description}`);
+    return product;
   }
 }
 
 class ProductInfoProxy implements IProductInfo {
-  constructor(private productInfo: ProductInfo) {
+  constructor(private productInfo: IProductInfo) {
   }
 
-  getInfo(url: string, id: number) {
+  async getInfo(url: string, id: number):Promise<Product> {
     if (id <= 10) {
-      this.productInfo.getInfo(url, id);
+      return this.productInfo.getInfo(url, id);
     } else {
       throw new Error(`Product with id ${id} not available.`);
     }
@@ -38,5 +39,5 @@ class ProductInfoProxy implements IProductInfo {
 const prod: ProductInfo = new ProductInfo();
 const prodProxy: ProductInfoProxy = new ProductInfoProxy(prod);
 
-prodProxy.getInfo("https://dummyjson.com/products", 1);
+await prodProxy.getInfo("https://dummyjson.com/products", 1);
 
