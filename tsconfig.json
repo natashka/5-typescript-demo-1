@@ -11,6 +11,5 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "useDefineForClassFields": false,
-    "erasableSyntaxOnly": false
   },
 }
