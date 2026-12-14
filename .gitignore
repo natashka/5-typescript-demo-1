@@ -50,3 +50,6 @@ ehthumbs.db
 Desktop.ini
 /.idea/
 /node_modules/
+*.js
+!eslint.config.js
+!vite.config.js
