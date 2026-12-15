@@ -1,4 +1,33 @@
 type sortType = "asc" | "desc";
+
+type SortRule<T> = {
+  key: keyof T;
+  dir?: sortType;
+};
+
+function sortBy<T>(items: T[], rules: SortRule<T>[]): T[] {
+  return items.toSorted((a, b) => {
+    for (const { key, dir = "asc" } of rules) {
+      const valA = a[key];
+      const valB = b[key];
+
+      let comparison = 0;
+      if (typeof valA === "string" && typeof valB === "string") {
+        comparison = valA.localeCompare(valB);
+      } else if (valA < valB) {
+        comparison = -1;
+      } else if (valA > valB) {
+        comparison = 1;
+      }
+
+      if (comparison !== 0) {
+        return dir === "desc" ? -comparison : comparison;
+      }
+    }
+    return 0;
+  });
+}
+
 abstract class IIterator<T> {
   private position: number = 0;
   protected itemList: ItemList;
@@ -26,45 +55,22 @@ class Item {
   public static count = 0;
   public id: number = 0;
 
-  constructor(public date: Date, public title: string) {
+  constructor(
+    public date: Date,
+    public title: string,
+  ) {
     Item.count++;
     this.id = Item.count;
   }
 }
 
 class ItemList {
-  private items: Item[] = [];
-
-  sortById(type: sortType = "asc") {
-    switch (type) {
-      case "desc":
-        this.items.sort((a, b) => b.id - a.id);
-        break;
-      case "asc":
-        this.items.sort((a, b) => a.id - b.id);
-        break;
-      default:
-        throw new Error("Unknown sort type");
+  constructor(private readonly items: Item[]) {
+    if (items.length !== 0) {
+      this.items = items;
+    } else {
+      this.items = [];
     }
-  }
-
-  sortByDate(type: sortType = "asc") {
-    switch (type) {
-      case "desc":
-        this.items.sort((a, b) => a.date.getTime() - b.date.getTime());
-        break;
-      case "asc":
-        this.items.sort((a, b) => b.date.getTime() - a.date.getTime());
-        break;
-      default:
-        throw new Error("Unknown sort type");
-    }
-
-    this.items.sort((a, b) => {
-      if (a.date.getTime() > b.date.getTime()) return 1;
-      else if (a.date.getTime() > b.date.getTime()) return -1;
-      else return 0;
-    });
   }
 
   addItem(item: Item) {
@@ -86,26 +92,40 @@ class ItemList {
   getDateIterator(type: sortType = "asc") {
     return new DateItemIterator(this, type);
   }
+
+  getIdDateItemIterator(typeId: sortType = "desc", typeDate: sortType = "asc") {
+    return new IdDateItemIterator(this, typeId, typeDate);
+  }
 }
 
 class IdItemIterator extends IIterator<Item> {
-
-  constructor(itemList: ItemList, type:sortType = "asc") {
+  constructor(itemList: ItemList, type: sortType = "asc") {
     super();
-    itemList.sortById(type)
-    this.itemList = itemList;
+    this.itemList = new ItemList(
+      sortBy<Item>(itemList.getItems(), [{ key: "id", dir: type }]),
+    );
   }
 }
 
 class DateItemIterator extends IIterator<Item> {
   constructor(itemList: ItemList, type: sortType = "asc") {
     super();
-    itemList.sortByDate(type);
-    this.itemList = itemList;
+    this.itemList = new ItemList(
+      sortBy<Item>(itemList.getItems(), [{ key: "date", dir: type }]),
+    );
   }
 }
 
-const iteList = new ItemList();
+class IdDateItemIterator extends IIterator<Item> {
+  constructor(itemList: ItemList, typeId: sortType = "asc", typeDate:sortType = "desc") {
+    super();
+    this.itemList = new ItemList(
+      sortBy<Item>(itemList.getItems(), [{ key: "date", dir: typeDate }, {key: "id", dir: typeId }]),
+    );
+  }
+}
+
+const iteList = new ItemList([]);
 iteList.addItem(new Item(new Date("2026-12-14T10:00:00Z"), "title 1"));
 iteList.addItem(new Item(new Date("2026-12-12T10:00:00Z"), "title 2"));
 iteList.addItem(new Item(new Date("2026-12-01T10:00:00Z"), "title 12"));
@@ -117,4 +137,3 @@ console.log(iteList.getItems());
 iterator.next();
 iterator.next();
 console.log(iterator.current());
-
