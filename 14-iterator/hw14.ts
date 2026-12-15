@@ -40,14 +40,29 @@ abstract class IIterator<T> {
     return this.position;
   }
 
+  hasNext(): boolean {
+    return (
+      this.currentIndex() < this.itemList.count() - 1 ||
+      this.currentIndex() >= 0
+    );
+  }
+
   next(): Item | undefined {
-    this.position++;
-    return this.itemList.getItems()[this.position];
+    if (this.hasNext()) {
+      this.position++;
+      return this.itemList.getItems()[this.position];
+    } else {
+      return undefined;
+    }
   }
 
   previous(): Item | undefined {
-    this.position--;
-    return this.itemList.getItems()[this.position];
+    if (this.hasNext()) {
+      this.position--;
+      return this.itemList.getItems()[this.position];
+    } else {
+      return undefined;
+    }
   }
 }
 
@@ -117,10 +132,17 @@ class DateItemIterator extends IIterator<Item> {
 }
 
 class IdDateItemIterator extends IIterator<Item> {
-  constructor(itemList: ItemList, typeId: sortType = "asc", typeDate:sortType = "desc") {
+  constructor(
+    itemList: ItemList,
+    typeId: sortType = "asc",
+    typeDate: sortType = "desc",
+  ) {
     super();
     this.itemList = new ItemList(
-      sortBy<Item>(itemList.getItems(), [{ key: "date", dir: typeDate }, {key: "id", dir: typeId }]),
+      sortBy<Item>(itemList.getItems(), [
+        { key: "date", dir: typeDate },
+        { key: "id", dir: typeId },
+      ]),
     );
   }
 }
